@@ -1,0 +1,35 @@
+.chat_page_container{
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #343541;
+}
+
+.chat_page_messages_container{
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+
+  
+  .user .avatar {
+    background-color: #5436da;
+  }
+  
+  .assistant .avatar {
+    background-color: #10a37f;
+  }
+  
+  .content {
+    color: white;
+    line-height: 1.5;
+  }
+  
+  .user {
+    background-color: #343541;
+  }
+  
+  .assistant {
+    background-color: #444654;
+  }

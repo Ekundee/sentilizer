@@ -1,0 +1,10 @@
+:root {
+    top: 0px;
+     --primary-color: #3498db;
+    left: 0px;
+}
+
+* {
+    margin: 0px;
+    padding: 0px;
+}

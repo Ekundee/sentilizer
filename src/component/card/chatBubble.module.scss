@@ -1,0 +1,23 @@
+.chat_bubble_container {
+    display: flex;
+    margin-bottom: 20px;
+    width: 100%;
+    gap: 10px;
+}
+
+.chat_bubble_avatar{
+    width: 40px;
+    height: 40px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    background-color: #5436da; 
+}
+
+.message_div{
+    flex-grow: 1;
+    display: flex;
+    height: max-content;
+}

@@ -1,0 +1,11 @@
+.menu_item_container{
+    padding: 15px;
+    box-shadow: 0 0 2px 0 lightgrey;
+    background-color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.menu_item_container:hover {
+    background-color: #2a2b32;
+}
