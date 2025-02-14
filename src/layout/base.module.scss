@@ -1,5 +1,7 @@
 .base_layout_container {
     width: 100%;
+    max-width: 100%;
+    overflow: hidden;
     height: max-content;
     left: 0px;
     top: 0px;

@@ -7,11 +7,9 @@
 }
 
 .chat_layout_side_bar{
-    width: 400px;
-    background-color: #c8d3d7;
-    width: 260px;
-    background-color: #202123;
-    padding: 10px;
+    width: 20%;
+    background-color: white;
+    padding: 25px;
     display: flex;
     flex-direction: column;
     gap: 30px;
@@ -19,9 +17,11 @@
 
 .chat_layout_main{
     flex-grow: 1;
+    width: 80%;
     display: flex;
+    position: relative;
     flex-direction: column;
-    background-color: #343541;
+    background-color: #343741;
 }
   
 .chat_layout_new_chat {

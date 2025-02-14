@@ -6,7 +6,7 @@ export type IconContainerProps = {
 
 export default function IconContainer (iconContainerProps: IconContainerProps) {
     return (
-        <div>
+        <div className={styles.icon_container_div}>
             {iconContainerProps?.children}
         </div>
     )

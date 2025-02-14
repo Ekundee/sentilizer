@@ -9,10 +9,13 @@ export default function ChatSideBarNavbar () {
     return (
         <div className={styles.chat_side_bar_navbar_container}>
             <IconContainer>
-                <Vercel width={40} height={40} fill="white" />
+                <Vercel width={40} height={40} fill="black" />
             </IconContainer>
 
-            <BaseTypography>
+            <BaseTypography containerStyle={{
+                fontWeight: 600,
+                fontSize: "1.3rem"
+            }}>
                 Sentilizer
             </BaseTypography>
         </div>

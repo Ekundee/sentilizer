@@ -1,13 +1,15 @@
 .chat_bubble_container {
     display: flex;
     margin-bottom: 20px;
-    width: 100%;
+    // width: 100%;
     gap: 10px;
 }
 
 .chat_bubble_avatar{
+    min-width: 40px;
     width: 40px;
     height: 40px;
+    min-height: 40px;
     border-radius: 100px;
     display: flex;
     align-items: center;

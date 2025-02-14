@@ -1,0 +1,33 @@
+.base_button_container {
+    padding: 5px 25px 5px 25px;
+    width: max-content;
+    height: max-content;
+    border-radius: 5px;
+    border: 2px solid var(--color3);
+
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: inherit;
+    background-color: #1a1a1a;
+    cursor: pointer;
+    transition: border-color 0.25s;
+}
+
+.base_button_container:hover {
+    border-color: #646cff;
+}
+
+.base_button_container:focus,
+.base_button_container:focus-visible {
+    outline: 4px auto -webkit-focus-ring-color;
+}
+
+.primary-button {
+    background-color: var(--color3);
+    color: var(--color1);
+}
+
+.secondary-button {
+    background-color: var(--color1);
+    color: var(--color3);
+}

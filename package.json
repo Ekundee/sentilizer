@@ -9,7 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.5.0",
     "@svgr/webpack": "^8.1.0",
+    "formik": "^2.4.6",
     "next": "15.1.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
