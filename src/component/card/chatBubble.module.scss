@@ -1,8 +1,9 @@
 .chat_bubble_container {
     display: flex;
     margin-bottom: 20px;
-    // width: 100%;
     gap: 10px;
+    line-height: 1.5rem;
+    font-size: 1.1rem;
 }
 
 .chat_bubble_avatar{
@@ -15,7 +16,15 @@
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    background-color: #5436da; 
+    color: white;
+}
+
+.sender_avatar{
+    background-color: #007AFF; 
+}
+
+.ai_avatar{
+    background-color: #565869; 
 }
 
 .message_div{

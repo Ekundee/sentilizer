@@ -1,15 +1,17 @@
+import { PredictSentimentRequestProps } from "@/model/request/chat/predictSentiment.request";
 import { apiSlice } from ".";
+import { PredictSentimentResponseProps } from "@/model/response/chat/predictSentiment.response";
 
 export const chatApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        getChatMessages: builder.mutation({
-            query: (chatId) => ({
-                url: `chats/${chatId}`,
+        predictSentiment: builder.mutation<PredictSentimentResponseProps, PredictSentimentRequestProps>({
+            query: (body) => ({
+                url: `sentilizer/predict`,
                 method: "post",
-                body: 
+                body: body
             }),
         }),
     }),
 });
 
-export const { useGetChatMessagesQuery } = chatApi;
+export const { usePredictSentimentMutation } = chatApi;

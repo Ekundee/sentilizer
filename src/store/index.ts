@@ -1,8 +1,8 @@
 // src/app/store.js
 import { configureStore } from "@reduxjs/toolkit";
 import { apiSlice } from "../api";
-import { authState } from "./auth";
-import { chatState } from "./chat";
+import { auth } from "./auth";
+import { chat } from "./chat";
 import { utilState } from "./util";
 
 export const store = configureStore({
@@ -11,9 +11,9 @@ export const store = configureStore({
         [apiSlice.reducerPath]: apiSlice.reducer,
 
         // Custom reducers
-        auth: authState.reducer,
+        auth: auth.reducer,
         util: utilState.reducer,
-        chat: chatState.reducer,
+        chat: chat.reducer,
     },
 
     // Add middleware for caching, invalidation, and other RTK Query features

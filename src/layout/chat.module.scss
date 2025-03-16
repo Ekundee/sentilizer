@@ -13,6 +13,7 @@
     display: flex;
     flex-direction: column;
     gap: 30px;
+    box-shadow: 0 0 3px 0 #5658697a;
 }
 
 .chat_layout_main{
@@ -21,7 +22,7 @@
     display: flex;
     position: relative;
     flex-direction: column;
-    background-color: #343741;
+    background-color: #56586924;
 }
   
 .chat_layout_new_chat {

@@ -10,13 +10,13 @@ export type ChatBubbleProps = {
 export default function ChatBubble (chatBubbleProps : ChatBubbleProps) {
     return (
         <div className={styles.chat_bubble_container} >
-            {!chatBubbleProps?.sender && <div className={styles.chat_bubble_avatar}>U</div>}
+            {!chatBubbleProps?.sender && <div className={`${styles.chat_bubble_avatar} ${styles.ai_avatar}`}>AI</div>}
             <div className={styles.message_div} style={{ justifyContent: chatBubbleProps?.sender ? "right": "left"}}>
-                <BaseTypography containerStyle={{maxWidth: "80%", backgroundColor: "rgb(195, 195, 195)", padding: "10px", borderRadius: 5 }}>
+                <BaseTypography containerStyle={{maxWidth: "80%", backgroundColor: chatBubbleProps?.sender ? "#007AFF" : "#565869", color:"white", padding: "10px", borderRadius: 5 }}>
                     {chatBubbleProps?.text}
                 </BaseTypography>
             </div>
-            {chatBubbleProps?.sender && <div className={styles.chat_bubble_avatar}>AI</div>}
+            {chatBubbleProps?.sender && <div className={`${styles.chat_bubble_avatar} ${styles.sender_avatar}`}>U</div>}
         </div>
     )
 }

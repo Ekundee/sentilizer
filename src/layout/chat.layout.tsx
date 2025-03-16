@@ -19,7 +19,7 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
         },
         {
             title: "Movies",
-            component: <ChatPage />,
+            component: <>hi</>,
             icon: Movie,
         },
         {

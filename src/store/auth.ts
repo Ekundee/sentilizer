@@ -3,7 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 export type IAuthState = { 
     token: string
 }
-export const authState = createSlice({
+export const auth = createSlice({
     name: "auth",
     initialState: {
         token: ""

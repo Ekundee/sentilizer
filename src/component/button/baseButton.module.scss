@@ -1,16 +1,17 @@
 .base_button_container {
-    padding: 5px 25px 5px 25px;
+    // padding: 5px 25px 5px 25px;
+    padding: 15px;
     width: max-content;
     height: max-content;
     border-radius: 5px;
     border: 2px solid var(--color3);
-
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
     font-family: inherit;
-    background-color: #1a1a1a;
+    background-color: #565869;
     cursor: pointer;
     transition: border-color 0.25s;
+    color: white;
 }
 
 .base_button_container:hover {

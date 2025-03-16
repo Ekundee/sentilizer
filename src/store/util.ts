@@ -1,10 +1,8 @@
-import { DrawerComponentNameEnum } from "@/enum/drawar.enum";
 import { createSlice } from "@reduxjs/toolkit";
 
 export type UtilInitialState = {
     drawer?: {
         isOpen?: boolean,
-        componentName?: DrawerComponentNameEnum
     }
 }
 
@@ -14,7 +12,6 @@ export const utilState = createSlice({
     initialState: {
         drawer: {
             isOpen: true,
-            componentName: DrawerComponentNameEnum.NAVBAR
         }
     } as UtilInitialState,
 
