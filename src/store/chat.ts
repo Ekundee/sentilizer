@@ -3,7 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 export type IChatState = { 
     chats: Array<{
         text: string,
-        sender: true
+        sender: boolean
     }>
 }
 export const chat = createSlice({
@@ -13,8 +13,12 @@ export const chat = createSlice({
     } as IChatState,
     
     reducers: {
-        setChats(state, action){
-            state.chats = action?.payload
-        }
+        // setChats(state, action){
+        //     console.log(action);
+        //     state.chats = action?.payload
+        // }
+        setChats: (state, action) => {
+            state.chats = typeof action.payload === "function" ? action.payload(state.chats) : action.payload;
+        }        
     },
 })

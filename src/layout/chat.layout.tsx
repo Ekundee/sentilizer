@@ -52,7 +52,8 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
                     ))}
                 </div>
             </div>
-
+            
+            
             <div className={styles.chat_layout_main}> {menuItemConfig[activeMenu]?.component} </div>
         </div>
     );

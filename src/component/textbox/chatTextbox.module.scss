@@ -1,6 +1,6 @@
 .chat_box_container {
-    padding: 20px;
-    background-color: white;
+    padding: 10px;
+    background-color: white;    
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -11,9 +11,10 @@
 .chat_box_input {
     flex-grow: 1;
     padding: 10px;
-    border: 1px solid #565869;
+    border: 0px;
     border-radius: 5px;
     background-color: #ffffff;
+    background-color: #ededed;
     color: #565869;
     font-size: 16px;
 }
@@ -32,6 +33,12 @@
 .send_chat_form{
     display: flex;
     gap: 20px;
+    justify-content: space-between;
+}
+
+.chat_options_div{
+    display: flex;
+    align-items: center;
 }
 
 .sendButton {
