@@ -1,21 +1,24 @@
 import BaseTypography from "../typography/base.typography";
-import IconContainer from "./iconContainer.component";
+import IconContainer from "./iconContainer";
 import styles from "./menuItem.module.scss";
 
 export type MenuItemProps = {
     children: React.ReactNode;
     containerStyle?: React.CSSProperties;
     handleClick?: () => void;
-    icon?: any;
+    icon?: React.ReactNode;
 };
 
 export default function MenuItem(menuItemProps: MenuItemProps) {
     return (
-        <div className={styles.menu_item_container} style={menuItemProps?.containerStyle} onClick={menuItemProps?.handleClick}>
+        <div
+            className={styles.menu_item_container}
+            style={menuItemProps?.containerStyle}
+            onClick={menuItemProps?.handleClick}
+        >
             {menuItemProps.icon && (
-                <IconContainer>
-                    <menuItemProps.icon width={25} height={25} />
-                </IconContainer>
+                // menuItemProps.icon
+                <IconContainer>{menuItemProps.icon}</IconContainer>
             )}
             <BaseTypography>{menuItemProps?.children}</BaseTypography>
         </div>

@@ -1,6 +1,6 @@
-import { useFormik } from "formik";
+import { FormikProps, useFormik } from "formik";
 import { BaseButton } from "../button/baseButton.component";
-import BaseChip from "../chip/baseChip.component";
+import BaseChip from "../chip/baseChip";
 import styles from "./chatTextbox.module.scss";
 import {
     usePredictSentimentMutation,
@@ -11,14 +11,34 @@ import { PredictSentimentRequestProps } from "@/model/request/chat/predictSentim
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store";
 import { chat, IChatState } from "@/store/chat";
-import { useEffect, useState } from "react";
+import { SetStateAction, useEffect, useState } from "react";
 import { AttachmentIcon } from "../svg/plus";
-import IconContainer from "../container/iconContainer.component";
+import IconContainer from "../container/iconContainer";
 import { StringUtil } from "@/util/stringUtil";
 import { PredictSentimentWithAgeRequestProps } from "@/model/request/chat/predictSentimentWithAge.request";
 import { PredictSentimentWithAgeAndGenderRequestProps } from "@/model/request/chat/predictSentimentWithAgeAndGender.request";
+import * as XLSX from "xlsx";
+import { CloseIcon } from "../svg/close";
+import { PredictSentimentResponseProps } from "@/model/response/chat/predictSentiment.response";
+import { FileUtil } from "@/util/fileUtil";
 
 export type ChatTextboxProps = {};
+
+export type chatTextBoxFormProps = {
+    reviewInput: "";
+    ageInput: "";
+    genderInput: "";
+};
+
+function handlePredictApiResponse(data: PredictSentimentResponseProps) {
+    const newBotMessages = {
+        text: `This is a ${
+            (data as PredictSentimentResponseProps).results[0].sentiment
+        } review`,
+        sender: false,
+    };
+    return newBotMessages;
+}
 
 export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
     const [predictSentiment, { data: predictSentimentData }] =
@@ -30,175 +50,524 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
         { data: predictSentimentWithAgeNGenderData },
     ] = usePredictSentimentWithAgeNGenderMutation();
     const chatState = useSelector((state: RootState) => state.chat);
+    const [jsonDataTitleMapState, setJsonDataTitleMapState] = useState<
+        Record<string, number>
+    >({});
+    const [jsonDataState, setJsonDataState] = useState<[[]]>([[]]);
 
     const dispatch: any = useDispatch();
 
-    const formik = useFormik({
+    const formik: FormikProps<any> = useFormik({
         initialValues: {
             reviewInput: "",
             ageInput: "",
             genderInput: "",
         },
-        onSubmit: async (values) => {
-            const newUserMessage = { text: values?.reviewInput, sender: true };
-            dispatch(
-                chat.actions.setChats((prevChats: any = []) => [
-                    ...prevChats,
-                    newUserMessage,
-                ])
-            );
-            if (!StringUtil.isStringNullOrEmpty(values?.genderInput)) {
-                const body: PredictSentimentWithAgeAndGenderRequestProps = {
-                    reviews: [
-                        {
-                            text: values?.reviewInput,
-                            age: parseInt(values?.ageInput),
-                            gender: values?.genderInput,
-                        },
-                    ],
-                };
-                predictSentimentWithAgeNGender(body);
-            } else if (!StringUtil.isStringNullOrEmpty(values?.ageInput)) {
-                const body: PredictSentimentWithAgeRequestProps = {
-                    reviews: [
-                        {
-                            text: values?.reviewInput,
-                            age: parseInt(values?.ageInput),
-                        },
-                    ],
-                };
-                predictSentimentWithAge(body);
+        onSubmit: (values) => {
+            if (fileNameState) {
+                let reviewData: any = [];
+                let ageData: any = [];
+                let genderData: any = [];
+
+                for (let i in jsonDataState) {
+                    if (parseInt(i) != 0) {
+                        reviewData.push(
+                            jsonDataState[i][
+                                jsonDataTitleMapState[reviewColumnName]
+                            ]
+                        );
+                        ageData.push(
+                            jsonDataState[i][
+                                jsonDataTitleMapState[ageColumnName]
+                            ]
+                        );
+                        genderData.push(
+                            jsonDataState[i][
+                                jsonDataTitleMapState[genderColumnName]
+                            ]
+                        );
+                    }
+                }
+                let result: any[] = [];
+                const promises: Promise<void>[] = [];
+
+                for (let i = 0; i < reviewData.length; i++) {
+                    const review = reviewData[i];
+                    const age = ageData[i] ?? null;
+                    const gender = genderData[i] ?? null;
+
+                    try {
+                        if (review && !age && !gender) {
+                            const body: PredictSentimentRequestProps = {
+                                reviews: [{ text: values?.reviewInput }],
+                            };
+                            const promise = predictSentiment(body).then(
+                                ({ data }) => {
+                                    result = data
+                                        ? [...result, data.results[0].sentiment]
+                                        : result;
+                                }
+                            );
+                            promises.push(promise);
+                        } else if (review && age && !gender) {
+                            const body: PredictSentimentWithAgeRequestProps = {
+                                reviews: [
+                                    {
+                                        text: values?.reviewInput,
+                                        age: parseInt(values?.ageInput),
+                                    },
+                                ],
+                            };
+                            const promise = predictSentimentWithAge(body).then(
+                                ({ data }) => {
+                                    result = data
+                                        ? [...result, data.results[0].sentiment]
+                                        : result;
+                                }
+                            );
+                            promises.push(promise);
+                        } else if (review && age && gender) {
+                            const body: PredictSentimentWithAgeAndGenderRequestProps =
+                                {
+                                    reviews: [
+                                        {
+                                            text: review,
+                                            age: parseInt(age),
+                                            gender: gender,
+                                        },
+                                    ],
+                                };
+                            const promise = predictSentimentWithAgeNGender(
+                                body
+                            ).then(({ data }) => {
+                                result = data
+                                    ? [...result, data.results[0].sentiment]
+                                    : result;
+                            });
+
+                            promises.push(promise);
+                        }
+                    } catch (error) {
+                        console.error(`Error processing index ${i}:`, error);
+                    }
+                }
+                // Wait for all async calls to complete before dispatching
+                Promise.all(promises).then(() => {
+                    dispatch(
+                        chat.actions.setChats((prevChats: any) => [
+                            ...prevChats,
+                            {
+                                text: `Analysed Movie Reviews in ${fileNameState}. Check your downloads`,
+                                sender: true,
+                            },
+                        ])
+                    );
+
+                    // Transpose function
+                    const transpose = (matrix: [[]]) =>
+                        matrix[0].map((_, colIndex) =>
+                            matrix.map((row) => row[colIndex])
+                        );
+
+                    // Transpose the data
+                    let transposeJsonData: any = transpose(jsonDataState);
+                    result = ["Prediction", ...result];
+                    transposeJsonData.push(result);
+                    transposeJsonData = transpose(transposeJsonData);
+                    console.log("transposeJsonData", transposeJsonData);
+                    FileUtil.downloadExcel(
+                        transposeJsonData,
+                        `analysed_${fileNameState}`
+                    );
+
+                    // setFileNameState("")
+                });
             } else {
-                const body: PredictSentimentRequestProps = {
-                    reviews: [
-                        {
-                            text: values?.reviewInput,
-                        },
-                    ],
+                const promises: Promise<void>[] = [];
+
+                // Get the current chats from Redux store
+                const newUserMessage = {
+                    text: values?.reviewInput,
+                    sender: true,
                 };
-                predictSentiment(body);
+                dispatch(
+                    chat.actions.setChats((prevChats: any = []) => [
+                        ...prevChats,
+                        newUserMessage,
+                    ])
+                );
+                if (!StringUtil.isStringNullOrEmpty(values?.genderInput)) {
+                    const body: PredictSentimentWithAgeAndGenderRequestProps = {
+                        reviews: [
+                            {
+                                text: values?.reviewInput,
+                                age: parseInt(values?.ageInput),
+                                gender: values?.genderInput,
+                            },
+                        ],
+                    };
+                    const promise = predictSentimentWithAgeNGender(body).then(
+                        ({ data }) => {
+                            if (data) {
+                                dispatch(
+                                    chat.actions.setChats((prevChats: any) => [
+                                        ...prevChats,
+                                        handlePredictApiResponse(data),
+                                    ])
+                                );
+                            }
+                        }
+                    );
+                    promises.push(promise);
+                } else if (!StringUtil.isStringNullOrEmpty(values?.ageInput)) {
+                    const body: PredictSentimentWithAgeRequestProps = {
+                        reviews: [
+                            {
+                                text: values?.reviewInput,
+                                age: parseInt(values?.ageInput),
+                            },
+                        ],
+                    };
+                    const promise = predictSentimentWithAge(body).then(
+                        ({ data }) => {
+                            if (data) {
+                                dispatch(
+                                    chat.actions.setChats((prevChats: any) => [
+                                        ...prevChats,
+                                        handlePredictApiResponse(data),
+                                    ])
+                                );
+                            }
+                        }
+                    );
+                    promises.push(promise);
+                } else {
+                    const body: PredictSentimentRequestProps = {
+                        reviews: [
+                            {
+                                text: values?.reviewInput,
+                            },
+                        ],
+                    };
+                    const promise = predictSentiment(body).then(({ data }) => {
+                        if (data) {
+                            dispatch(
+                                chat.actions.setChats((prevChats: any) => [
+                                    ...prevChats,
+                                    handlePredictApiResponse(data),
+                                ])
+                            );
+                        }
+                    });
+                    promises.push(promise);
+                }
+                formik.resetForm();
             }
-            formik.resetForm();
         },
     });
 
-    useEffect(() => {
-        if (predictSentimentData?.results?.length) {
-            const newBotMessages = predictSentimentData.results.map(
-                (result) => ({
-                    text: `This is a ${result?.sentiment} review`,
-                    sender: false,
-                })
-            );
-            dispatch(
-                chat.actions.setChats((prevChats: any) => [
-                    ...prevChats,
-                    ...newBotMessages,
-                ])
-            );
-        }
-    }, [predictSentimentData]);
-    useEffect(() => {
-        if (predictSentimentWithAgeData?.results?.length) {
-            const newBotMessages = predictSentimentWithAgeData.results.map(
-                (result) => ({
-                    text: `This is a ${result?.sentiment} review`,
-                    sender: false,
-                })
-            );
+    const [fileNameState, setFileNameState] = useState("");
 
-            dispatch(
-                chat.actions.setChats((prevChats: any) => [
-                    ...prevChats,
-                    ...newBotMessages,
-                ])
-            );
-        }
-    }, [predictSentimentWithAgeData]);
-    useEffect(() => {
-        if (predictSentimentWithAgeNGenderData?.results?.length) {
-            const newBotMessages =
-                predictSentimentWithAgeNGenderData.results.map((result) => ({
-                    text: `This is a ${result?.sentiment} review`,
-                    sender: false,
-                }));
-            dispatch(
-                chat.actions.setChats((prevChats: any) => [
-                    ...prevChats,
-                    ...newBotMessages,
-                ])
-            );
-        }
-    }, [predictSentimentWithAgeNGenderData]);
+    const handleFileUpload = (event: any) => {
+        const file = event.target.files[0];
 
+        if (file) {
+            const reader = new FileReader();
+            setFileNameState(file.name);
+
+            reader.onload = (e: any) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: "array" });
+
+                // Get first sheet name
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+
+                // Convert sheet to JSON to extract headers
+                const jsonData: any = XLSX.utils.sheet_to_json(sheet, {
+                    header: 1,
+                });
+
+                setJsonDataState(jsonData);
+
+                setReviewColumnState([]);
+                setAgeColumnState(["N/A"]);
+                setGenderColumnState(["N/A"]);
+                if (jsonData.length > 0) {
+                    for (let i in jsonData[1]) {
+                        setJsonDataTitleMapState((prevValue) => {
+                            return { ...prevValue, [jsonData[0][i]]: i };
+                        });
+
+                        // Check if the value matches a likely review text (longer text with words)
+                        if (typeof jsonData[1][i] === "number") {
+                            setAgeColumnName((prevValue) => {
+                                if (StringUtil.isStringNullOrEmpty(prevValue))
+                                    return jsonData[0][i];
+                                else return prevValue;
+                            });
+                            setAgeColumnState((prevValue) => [
+                                ...prevValue,
+                                jsonData[0][i],
+                            ]);
+                        }
+                        // Check if the value matches a gender column (e.g., 'Male', 'Female', or other common identifiers)
+                        else if (
+                            typeof jsonData[1][i] === "string" &&
+                            /^(male|female|other)$/i.test(jsonData[1][i])
+                        ) {
+                            setGenderColumnName((prevValue) => {
+                                if (StringUtil.isStringNullOrEmpty(prevValue))
+                                    return jsonData[0][i];
+                                else return prevValue;
+                            });
+                            setGenderColumnState((prevValue) => [
+                                ...prevValue,
+                                jsonData[0][i],
+                            ]);
+                        }
+                        // Check if the value matches an age column (numerical values, likely between 18-120)
+                        else if (typeof jsonData[1][i] === "string") {
+                            setReviewColumnName((prevValue) => {
+                                if (StringUtil.isStringNullOrEmpty(prevValue))
+                                    return jsonData[0][i];
+                                else return prevValue;
+                            });
+                            setReviewColumnState((prevValue) => [
+                                ...prevValue,
+                                jsonData[0][i],
+                            ]);
+                        } else {
+                            alert(jsonData[0][i]);
+                        }
+                    }
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+    };
+
+    const handleRemoveFile = () => {
+        setFileNameState("");
+        setReviewColumnState([]);
+        setAgeColumnState(["N/A"]);
+        setGenderColumnState(["N/A"]);
+    };
+
+    const [reviewColumnState, setReviewColumnState] = useState<Array<string>>(
+        []
+    );
+    const [ageColumnState, setAgeColumnState] = useState<Array<string>>([
+        "N/A",
+    ]);
+    const [genderColumnState, setGenderColumnState] = useState<Array<string>>([
+        "N/A",
+    ]);
     const [isAgePresent, setIsAgePresent] = useState(false);
     const [isGenderPresent, setIsGenderPresent] = useState(false);
+
+    const [ageColumnName, setAgeColumnName] = useState("");
+    const [reviewColumnName, setReviewColumnName] = useState("");
+    const [genderColumnName, setGenderColumnName] = useState("");
+
     return (
         <div className={styles.chat_box_container}>
-            <input
-                type="text"
-                name={"reviewInput"}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                value={formik?.values?.reviewInput}
-                className={styles.chat_box_input}
-                placeholder={"Write a review here..."}
-            />
-            {isAgePresent && (
-                <input
-                    type="text"
-                    name={"ageInput"}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    value={formik?.values?.ageInput}
-                    className={styles.chat_box_input}
-                    placeholder={"Enter reviewer's age"}
-                />
-            )}
-
-            {isGenderPresent && (
-                <select
-                    className={styles.chat_box_input}
-                    value={formik?.values?.genderInput}
-                    name={"genderInput"}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                >
-                    <option>Choose reviewer's gender</option>
-                    <option>Male</option>
-                    <option>Female</option>
-                </select>
-            )}
-
             <div className={styles.send_chat_form}>
-                <div className={styles.chat_options_div}>
-                    <IconContainer>
-                        <AttachmentIcon
-                            color="#373737"
-                            width={20}
-                            height={20}
-                        />
-                    </IconContainer>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <label htmlFor={"fileUpload"}>
+                        <IconContainer>
+                            <AttachmentIcon
+                                color="#373737"
+                                width={20}
+                                height={20}
+                            />
+                            <input
+                                style={{ display: "none" }}
+                                id="fileUpload"
+                                type="file"
+                                accept=".xlsx, .xls, .csv"
+                                onInput={handleFileUpload}
+                            />
+                        </IconContainer>
+                    </label>
 
-                    <div className={styles.chat_box_chip_container}>
-                        <BaseChip
-                            onClick={() => setIsAgePresent(!isAgePresent)}
-                        >
-                            Age
-                        </BaseChip>
-                        <BaseChip
-                            onClick={() => setIsGenderPresent(!isGenderPresent)}
-                        >
-                            Gender
-                        </BaseChip>
-                    </div>
+                    {StringUtil.isStringNullOrEmpty(fileNameState) ? (
+                        <div className={styles.normal_chat_text_box_div}>
+                            <input
+                                type="text"
+                                name={"reviewInput"}
+                                onChange={formik.handleChange}
+                                onBlur={formik.handleBlur}
+                                value={formik?.values?.reviewInput}
+                                className={styles.text_box_input}
+                                placeholder={"Write a review here..."}
+                            />
+                            {isAgePresent && (
+                                <input
+                                    type="text"
+                                    name={"ageInput"}
+                                    onChange={formik.handleChange}
+                                    onBlur={formik.handleBlur}
+                                    value={formik?.values?.ageInput}
+                                    className={styles.text_box_input}
+                                    placeholder={"Age"}
+                                    style={{ maxWidth: 50 }}
+                                />
+                            )}
+                            {isGenderPresent && (
+                                <select
+                                    className={styles.text_box_input}
+                                    value={formik?.values?.genderInput}
+                                    name={"genderInput"}
+                                    onChange={formik.handleChange}
+                                    onBlur={formik.handleBlur}
+                                    style={{ maxWidth: 100 }}
+                                >
+                                    <option>Gender</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                </select>
+                            )}
+                        </div>
+                    ) : (
+                        <div className={styles.file_chat_text_box_div}>
+                            <div className={styles.file_name_div}>
+                                {fileNameState}
+                                <CloseIcon
+                                    width={20}
+                                    height={20}
+                                    color="gray"
+                                    onClick={handleRemoveFile}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    <BaseButton
+                        handleClick={() => formik.handleSubmit()}
+                        text="Send"
+                        type="Primary"
+                    />
                 </div>
+                {StringUtil.isStringNullOrEmpty(fileNameState) ? (
+                    <div className={styles.chat_options_div}>
+                        <div className={styles.chat_box_chip_container}>
+                            <BaseChip
+                                onClick={() => {
+                                    setIsAgePresent((prevValue: boolean) => {
+                                        if (
+                                            !prevValue == false &&
+                                            isGenderPresent == true
+                                        ) {
+                                            setIsGenderPresent(false);
+                                        }
+                                        return !prevValue;
+                                    });
+                                }}
+                            >
+                                Age
+                            </BaseChip>
+                            <BaseChip
+                                onClick={() => {
+                                    setIsGenderPresent((prevValue: boolean) => {
+                                        setIsAgePresent(!prevValue);
+                                        return !prevValue;
+                                    });
+                                }}
+                            >
+                                Gender
+                            </BaseChip>
+                        </div>
+                    </div>
+                ) : (
+                    <div>
+                        {reviewColumnState && (
+                            <div className={styles.column_option_div}>
+                                <label>Review Column:</label>
+                                <div className={styles.file_column_options_div}>
+                                    {reviewColumnState.map(
+                                        (reviewColumn, index) => (
+                                            <BaseChip
+                                                key={index}
+                                                active={
+                                                    !StringUtil.isStringNullOrEmpty(
+                                                        reviewColumnName
+                                                    )
+                                                        ? reviewColumn ==
+                                                          reviewColumnName
+                                                        : index == 0
+                                                }
+                                                onClick={() =>
+                                                    setReviewColumnName(
+                                                        reviewColumn
+                                                    )
+                                                }
+                                            >
+                                                {reviewColumn}
+                                            </BaseChip>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        )}
 
-                <BaseButton
-                    handleClick={() => formik.handleSubmit()}
-                    text="Send"
-                    type="Primary"
-                />
+                        {ageColumnState && (
+                            <div className={styles.column_option_div}>
+                                <label>Age Column:</label>
+                                <div className={styles.file_column_options_div}>
+                                    {ageColumnState.map((ageColumn, index) => (
+                                        <BaseChip
+                                            key={index}
+                                            active={
+                                                !StringUtil.isStringNullOrEmpty(
+                                                    ageColumnName
+                                                )
+                                                    ? ageColumn == ageColumnName
+                                                    : index == 0
+                                            }
+                                            onClick={() =>
+                                                setAgeColumnName(ageColumn)
+                                            }
+                                        >
+                                            {ageColumn}
+                                        </BaseChip>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {genderColumnState && (
+                            <div className={styles.column_option_div}>
+                                <label>Gender Column:</label>
+                                <div className={styles.file_column_options_div}>
+                                    {genderColumnState.map(
+                                        (genderColumn, index) => (
+                                            <BaseChip
+                                                key={index}
+                                                active={
+                                                    !StringUtil.isStringNullOrEmpty(
+                                                        genderColumnName
+                                                    )
+                                                        ? genderColumn ==
+                                                          genderColumnName
+                                                        : index == 0
+                                                }
+                                                onClick={() =>
+                                                    setGenderColumnName(
+                                                        genderColumn
+                                                    )
+                                                }
+                                            >
+                                                {genderColumn}
+                                            </BaseChip>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

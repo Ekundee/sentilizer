@@ -1,6 +1,9 @@
 :root {
     top: 0px;
-     --primary-color: #3498db;
+    --primary-color: #3498db;
+    --black: black;
+    --white: white;
+    --color1: #EFEFEF;
     left: 0px;
     font-family: sans-serif;
     font-size: 14px;
@@ -9,4 +12,5 @@
 * {
     margin: 0px;
     padding: 0px;
+    box-sizing: border-box;
 }

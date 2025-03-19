@@ -11,6 +11,8 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
     "@svgr/webpack": "^8.1.0",
+    "@types/file-saver": "^2.0.7",
+    "file-saver": "^2.0.5",
     "formik": "^2.4.6",
     "next": "15.1.7",
     "react": "^19.0.0",

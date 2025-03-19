@@ -1,15 +1,17 @@
 .menu_item_container{
-    padding: 10px;
-    box-shadow: 0 0 2px 0 lightgrey;
-    background-color: #e0e0e0;
+    padding: 0px;
+    box-shadow: 0 0 2px 0 var(--color1);
+    background-color: var(--color1);
     border-radius: 5px;
     cursor: pointer;
     display: flex;
+    gap: 5px;
     align-items: center;
 }
 
 .menu_item_container:hover {
     background-color: #2a2b32;
-    color: white;
+    background-color: white;
+    color: black;
     font-weight: 600;
 }
