@@ -1,8 +1,9 @@
 .base_chip_container{
     display: block;
-    border: 1px dashed grey;
-    padding: 10px;
-    border-radius: 5px;
+    border: 1px dashed var(--color2);
+    background-color: var(--color1);
+    padding: 5px 13px ;
+    border-radius: 30px;
     width: max-content;
     cursor: pointer;
 }

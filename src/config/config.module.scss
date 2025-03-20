@@ -1,0 +1,42 @@
+/* Breakpoints */ 
+$mobile-lower-breakpoint: 320px;
+$mobile-upper-breakpoint: 480px;
+$tablet-lower-breakpoint: 768px;
+$tablet-upper-breakpoint: 1024px;    
+$desktop-lower-breakpoint: 1200px;
+$desktop-upper-breakpoint: 1440px;
+$large-desktop-breakpoint: 1600px;
+
+// :root {
+//     /* Colors */
+//     --color1: #FFFFFF;
+//     --color2: #000000;
+//     --color3: #23425B;
+//     --color4: #456990;
+//     --color5: #89AFC1;
+//     --color6: #F4F4F4;
+// }
+
+
+
+@media (max-width: $mobile-lower-breakpoint) {
+    
+}
+@media (max-width: $mobile-upper-breakpoint) {
+   
+}
+@media (max-width: $tablet-lower-breakpoint) {
+    
+}
+@media (max-width: $tablet-upper-breakpoint) {
+   
+}
+@media (min-width: $desktop-lower-breakpoint) {
+    
+}
+@media (min-width: $desktop-upper-breakpoint) {
+    
+}
+@media (min-width: $large-desktop-breakpoint) {
+    
+}

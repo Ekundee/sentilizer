@@ -21,6 +21,8 @@ import * as XLSX from "xlsx";
 import { CloseIcon } from "../svg/close";
 import { PredictSentimentResponseProps } from "@/model/response/chat/predictSentiment.response";
 import { FileUtil } from "@/util/fileUtil";
+import { RightArrowIcon } from "../svg/rightArrow";
+import { util } from "@/store/util";
 
 export type ChatTextboxProps = {};
 
@@ -30,7 +32,7 @@ export type chatTextBoxFormProps = {
     genderInput: "";
 };
 
-function handlePredictApiResponse(data: PredictSentimentResponseProps) {
+export function handlePredictApiResponse(data: PredictSentimentResponseProps) {
     const newBotMessages = {
         text: `This is a ${
             (data as PredictSentimentResponseProps).results[0].sentiment
@@ -65,6 +67,17 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
         },
         onSubmit: (values) => {
             if (fileNameState) {
+                dispatch(
+                    chat.actions.setChats((prevChats: any) => [
+                        ...prevChats,
+                        {
+                            text: `Analysing Movie Reviews in ${fileNameState}.`,
+                            sender: true,
+                        },
+                    ])
+                );
+                dispatch(util.actions.setPageLoader({ chat_layout: true }));
+
                 let reviewData: any = [];
                 let ageData: any = [];
                 let genderData: any = [];
@@ -157,10 +170,13 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         chat.actions.setChats((prevChats: any) => [
                             ...prevChats,
                             {
-                                text: `Analysed Movie Reviews in ${fileNameState}. Check your downloads`,
-                                sender: true,
+                                text: `Successfully analysed Movie Reviews in ${fileNameState}. Check your downloads`,
+                                sender: false,
                             },
                         ])
+                    );
+                    dispatch(
+                        util.actions.setPageLoader({ chat_layout: false })
                     );
 
                     // Transpose function
@@ -412,7 +428,11 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                                     value={formik?.values?.ageInput}
                                     className={styles.text_box_input}
                                     placeholder={"Age"}
-                                    style={{ maxWidth: 50 }}
+                                    style={{
+                                        maxWidth: 50,
+                                        borderRadius: 15,
+                                        backgroundColor: "var(--color1)",
+                                    }}
                                 />
                             )}
                             {isGenderPresent && (
@@ -422,7 +442,11 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                                     name={"genderInput"}
                                     onChange={formik.handleChange}
                                     onBlur={formik.handleBlur}
-                                    style={{ maxWidth: 100 }}
+                                    style={{
+                                        maxWidth: 100,
+                                        borderRadius: 15,
+                                        backgroundColor: "var(--color1)",
+                                    }}
                                 >
                                     <option>Gender</option>
                                     <option>Male</option>
@@ -444,16 +468,29 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         </div>
                     )}
 
-                    <BaseButton
+                    <IconContainer
+                        style={{
+                            backgroundColor: "black",
+                            padding: 5,
+                            backgroundImage:
+                                "linear-gradient(120deg, var(--color2),var(--color2), var(--color3));",
+                        }}
+                        onClick={() => formik.handleSubmit()}
+                    >
+                        <RightArrowIcon width={20} height={20} color="white" />
+                    </IconContainer>
+
+                    {/* <BaseButton
                         handleClick={() => formik.handleSubmit()}
                         text="Send"
                         type="Primary"
-                    />
+                    /> */}
                 </div>
                 {StringUtil.isStringNullOrEmpty(fileNameState) ? (
                     <div className={styles.chat_options_div}>
                         <div className={styles.chat_box_chip_container}>
                             <BaseChip
+                                active={isAgePresent}
                                 onClick={() => {
                                     setIsAgePresent((prevValue: boolean) => {
                                         if (
@@ -469,6 +506,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                                 Age
                             </BaseChip>
                             <BaseChip
+                                active={isGenderPresent}
                                 onClick={() => {
                                     setIsGenderPresent((prevValue: boolean) => {
                                         setIsAgePresent(!prevValue);
@@ -481,10 +519,12 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         </div>
                     </div>
                 ) : (
-                    <div>
+                    <div className={styles.options_div}>
                         {reviewColumnState && (
                             <div className={styles.column_option_div}>
-                                <label>Review Column:</label>
+                                <label className={styles.column_option_name}>
+                                    Review Column:
+                                </label>
                                 <div className={styles.file_column_options_div}>
                                     {reviewColumnState.map(
                                         (reviewColumn, index) => (
@@ -514,7 +554,9 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
 
                         {ageColumnState && (
                             <div className={styles.column_option_div}>
-                                <label>Age Column:</label>
+                                <label className={styles.column_option_name}>
+                                    Age Column:
+                                </label>
                                 <div className={styles.file_column_options_div}>
                                     {ageColumnState.map((ageColumn, index) => (
                                         <BaseChip
@@ -539,7 +581,9 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
 
                         {genderColumnState && (
                             <div className={styles.column_option_div}>
-                                <label>Gender Column:</label>
+                                <label className={styles.column_option_name}>
+                                    Gender Column:
+                                </label>
                                 <div className={styles.file_column_options_div}>
                                     {genderColumnState.map(
                                         (genderColumn, index) => (

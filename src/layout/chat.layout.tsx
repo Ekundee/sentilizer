@@ -1,13 +1,16 @@
 import MenuItem from "@/component/container/menuItem";
 import ChatPage from "@/component/content/chatLayout/chatPage";
 import ChatSideBarNavbar from "@/component/navbar/chatSidebarNavbar";
-import Chat from "@@/chat.svg";
-import Movie from "@@/movie.svg";
 import { useState } from "react";
 import styles from "./chat.module.scss";
 import { ChatIcon } from "@/component/svg/chat";
 import { MovieIcon } from "@/component/svg/movie";
 import { SuggestionIcon } from "@/component/svg/suggestion";
+import { SettingsIcon } from "@/component/svg/settings";
+import { RingLoader, ScaleLoader } from "react-spinners";
+import { util } from "@/store/util";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 export type ChatLayoutProps = {
     children: React.ReactNode;
@@ -16,6 +19,7 @@ export type ChatLayoutProps = {
 export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
     const [activeMenu, setActiveMenu] = useState(0);
 
+    const utilState = useSelector((state : RootState) => state.util);
     const menuItemConfig = [
         {
             title: "Chat",
@@ -34,7 +38,6 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
         },
     ];
 
-
     return (
         <div className={styles.chat_layout_container}>
             <div className={styles.chat_layout_side_bar}>
@@ -45,9 +48,7 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
                             icon={menuItem?.icon}
                             containerStyle={{
                                 backgroundColor:
-                                    activeMenu === index
-                                        ? "white"
-                                        : "#EFEFEF",
+                                    activeMenu === index ? "white" : "#EFEFEF",
                                 // color: activeMenu === index ? "white" : "black",
                                 fontWeight: activeMenu === index ? 600 : 400,
                             }}
@@ -57,11 +58,31 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
                         </MenuItem>
                     ))}
                 </div>
+                <MenuItem
+                    icon={<SettingsIcon width={30} height={30} />}
+                    containerStyle={{
+                        backgroundColor:
+                            activeMenu === -1 ? "white" : "#EFEFEF",
+                        fontWeight: activeMenu === -1 ? 600 : 400,
+                        position: "relative",
+                        bottom: 0,
+                    }}
+                    handleClick={() => setActiveMenu(-1)}
+                >
+                    Settings
+                </MenuItem>
             </div>
+            <div className={styles.chat_layout_divider}></div>
 
             <div className={styles.chat_layout_main}>
                 {" "}
                 {menuItemConfig[activeMenu]?.component}{" "}
+            </div>
+
+            <div className={styles.chat_layout_loader_page} style={{
+                display: utilState?.pageLoader?.chat_layout ? "flex" : "none"
+            }}>
+                <ScaleLoader height={50} width={10} color="var(--color2)" />
             </div>
         </div>
     );

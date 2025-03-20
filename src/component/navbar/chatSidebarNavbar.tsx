@@ -3,13 +3,13 @@ import BaseTypography from "../typography/base.typography";
 import MenuItem from "../container/menuItem";
 import styles from "./chatSidebarNavbar.module.scss";
 import IconContainer from "../container/iconContainer";
+import { LogoIcon } from "../svg/logo";
 
 export default function ChatSideBarNavbar() {
     return (
         <div className={styles.chat_side_bar_navbar_container}>
-            <IconContainer>
-                <Vercel width={40} height={40} fill="black" />
-            </IconContainer>
+            {/* <Vercel width={40} height={40} fill="black" /> */}
+            <LogoIcon color="black" width={50} height={50} />
 
             <BaseTypography
                 containerStyle={{

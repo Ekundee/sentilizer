@@ -1,12 +1,20 @@
-.chat_layout_container{
+@use "../config/config.module.scss";
+
+.chat_layout_container {
     display: flex;
     width: 100%;
     height: 100vh;
     position: relative;
     background-color: var(--color1);
+    align-items: center;
 }
 
-.chat_layout_side_bar{
+.chat_layout_divider {
+    height: 80%;
+    width: 2px;
+}
+
+.chat_layout_side_bar {
     width: 20%;
     background-color: var(--color1);
     padding: 25px;
@@ -15,17 +23,19 @@
     gap: 30px;
     box-shadow: 0 0 3px 0 #8181817a;
     // border-right: 1px solid ;
+    height: 100%;
 }
 
-.chat_layout_main{
+.chat_layout_main {
     flex-grow: 1;
-    width: 80%;
+    // width: 80%;
     display: flex;
     position: relative;
     flex-direction: column;
     background-color: #56586924;
+    height: 100%;
 }
-  
+
 .chat_layout_new_chat {
     padding: 10px;
     border: 1px solid #565869;
@@ -35,8 +45,45 @@
     border: 1px dashed #565869;
 }
 
-.chat_layout_menu{
+.chat_layout_menu {
     gap: 20px;
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
+}
+
+.chat_layout_loader_page {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background-color: #efefefbf;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: config.$mobile-lower-breakpoint) {
+}
+@media (max-width: config.$mobile-upper-breakpoint) {
+}
+@media (max-width: config.$tablet-lower-breakpoint) {
+    .chat_layout_side_bar {
+        position: fixed;
+        display: none;
+    }
+
+    .chat_layout_main {
+        width: 100%;
+    }
+}
+@media (max-width: config.$tablet-upper-breakpoint) {
+    .chat_layout_side_bar {
+        width: 25%;
+    }
+}
+@media (min-width: config.$desktop-lower-breakpoint) {
+}
+@media (min-width: config.$desktop-upper-breakpoint) {
+}
+@media (min-width: config.$large-desktop-breakpoint) {
 }

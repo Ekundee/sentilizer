@@ -3,7 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { apiSlice } from "../api";
 import { auth } from "./auth";
 import { chat } from "./chat";
-import { utilState } from "./util";
+import { util } from "./util";
 
 export const store = configureStore({
     reducer: {
@@ -12,12 +12,13 @@ export const store = configureStore({
 
         // Custom reducers
         auth: auth.reducer,
-        util: utilState.reducer,
+        util: util.reducer,
         chat: chat.reducer,
     },
 
     // Add middleware for caching, invalidation, and other RTK Query features
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(apiSlice.middleware),
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().concat(apiSlice.middleware),
 });
 
 export type AppStore = typeof store;
