@@ -1,30 +1,29 @@
-import { FormikProps, useFormik } from "formik";
-import { BaseButton } from "../button/baseButton.component";
-import BaseChip from "../chip/baseChip";
-import styles from "./chatTextbox.module.scss";
 import {
     usePredictSentimentMutation,
     usePredictSentimentWithAgeMutation,
     usePredictSentimentWithAgeNGenderMutation,
-} from "@/api/chat.api";
-import { PredictSentimentRequestProps } from "@/model/request/chat/predictSentiment.request";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/store";
-import { chat, IChatState } from "@/store/chat";
-import { SetStateAction, useEffect, useState } from "react";
-import { AttachmentIcon } from "../svg/plus";
-import IconContainer from "../container/iconContainer";
-import { StringUtil } from "@/util/stringUtil";
-import { PredictSentimentWithAgeRequestProps } from "@/model/request/chat/predictSentimentWithAge.request";
-import { PredictSentimentWithAgeAndGenderRequestProps } from "@/model/request/chat/predictSentimentWithAgeAndGender.request";
-import * as XLSX from "xlsx";
-import { CloseIcon } from "../svg/close";
-import { PredictSentimentResponseProps } from "@/model/response/chat/predictSentiment.response";
-import { FileUtil } from "@/util/fileUtil";
-import { RightArrowIcon } from "../svg/rightArrow";
-import { util } from "@/store/util";
+} from '@/api/chat.api';
+import { PredictSentimentRequestProps } from '@/model/request/chat/predictSentiment.request';
+import { PredictSentimentWithAgeRequestProps } from '@/model/request/chat/predictSentimentWithAge.request';
+import { PredictSentimentWithAgeAndGenderRequestProps } from '@/model/request/chat/predictSentimentWithAgeAndGender.request';
+import { PredictSentimentResponseProps } from '@/model/response/chat/predictSentiment.response';
+import { chat, IChatState } from '@/store/chat';
+import { util } from '@/store/util';
+import { FileUtil } from '@/util/fileUtil';
+import { StringUtil } from '@/util/stringUtil';
+import { useFormik } from 'formik';
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import * as XLSX from 'xlsx';
 
-export type ChatTextboxProps = {};
+import BaseChip from '../chip/baseChip';
+import IconContainer from '../container/iconContainer';
+import { CloseIcon } from '../svg/close';
+import { AttachmentIcon } from '../svg/plus';
+import { RightArrowIcon } from '../svg/rightArrow';
+import styles from './chatTextbox.module.scss';
+
+// export type ChatTextboxProps = {};
 
 export type chatTextBoxFormProps = {
     reviewInput: "";
@@ -42,24 +41,19 @@ export function handlePredictApiResponse(data: PredictSentimentResponseProps) {
     return newBotMessages;
 }
 
-export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
-    const [predictSentiment, { data: predictSentimentData }] =
-        usePredictSentimentMutation();
-    const [predictSentimentWithAge, { data: predictSentimentWithAgeData }] =
-        usePredictSentimentWithAgeMutation();
-    const [
-        predictSentimentWithAgeNGender,
-        { data: predictSentimentWithAgeNGenderData },
-    ] = usePredictSentimentWithAgeNGenderMutation();
-    const chatState = useSelector((state: RootState) => state.chat);
+export default function ChatTextbox() {
+    const [predictSentiment] = usePredictSentimentMutation();
+    const [predictSentimentWithAge] = usePredictSentimentWithAgeMutation();
+    const [predictSentimentWithAgeNGender] =
+        usePredictSentimentWithAgeNGenderMutation();
     const [jsonDataTitleMapState, setJsonDataTitleMapState] = useState<
         Record<string, number>
     >({});
     const [jsonDataState, setJsonDataState] = useState<[[]]>([[]]);
 
-    const dispatch: any = useDispatch();
+    const dispatch = useDispatch();
 
-    const formik: FormikProps<any> = useFormik({
+    const formik = useFormik({
         initialValues: {
             reviewInput: "",
             ageInput: "",
@@ -68,7 +62,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
         onSubmit: (values) => {
             if (fileNameState) {
                 dispatch(
-                    chat.actions.setChats((prevChats: any) => [
+                    chat.actions.setChats((prevChats: IChatState["chats"]) => [
                         ...prevChats,
                         {
                             text: `Analysing Movie Reviews in ${fileNameState}.`,
@@ -78,11 +72,11 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                 );
                 dispatch(util.actions.setPageLoader({ chat_layout: true }));
 
-                let reviewData: any = [];
-                let ageData: any = [];
-                let genderData: any = [];
+                const reviewData: Array<string> = [];
+                const ageData: Array<number> = [];
+                const genderData: Array<string> = [];
 
-                for (let i in jsonDataState) {
+                for (const i in jsonDataState) {
                     if (parseInt(i) != 0) {
                         reviewData.push(
                             jsonDataState[i][
@@ -101,7 +95,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         );
                     }
                 }
-                let newData: Array<Array<any>> = [[], [], [], []];
+                let newData: Array<Array<string | number>> = [[], [], [], []];
                 const promises: Promise<void>[] = [];
 
                 for (let i = 0; i < reviewData.length; i++) {
@@ -133,7 +127,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                                 reviews: [
                                     {
                                         text: review,
-                                        age: parseInt(age),
+                                        age: Number(age),
                                     },
                                 ],
                             };
@@ -159,7 +153,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                                     reviews: [
                                         {
                                             text: review,
-                                            age: parseInt(age),
+                                            age: Number(age),
                                             gender: gender,
                                         },
                                     ],
@@ -189,20 +183,22 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                 // Wait for all async calls to complete before dispatching
                 Promise.all(promises).then(() => {
                     dispatch(
-                        chat.actions.setChats((prevChats: any) => [
-                            ...prevChats,
-                            {
-                                text: `Successfully analysed Movie Reviews in ${fileNameState}. Check your downloads`,
-                                sender: false,
-                            },
-                        ])
+                        chat.actions.setChats(
+                            (prevChats: IChatState["chats"]) => [
+                                ...prevChats,
+                                {
+                                    text: `Successfully analysed Movie Reviews in ${fileNameState}. Check your downloads`,
+                                    sender: false,
+                                },
+                            ]
+                        )
                     );
                     dispatch(
                         util.actions.setPageLoader({ chat_layout: false })
                     );
 
                     // Transpose function
-                    const transpose = (matrix: Array<Array<any>>) =>
+                    const transpose = (matrix: Array<Array<string | number>>) =>
                         matrix[0].map((_, colIndex) =>
                             matrix.map((row) => row[colIndex])
                         );
@@ -227,7 +223,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                             ["Prediction", ...newData[3]],
                         ];
                     }
-                    let transposeNewData = transpose(newData);
+                    const transposeNewData = transpose(newData);
                     FileUtil.downloadExcel(
                         transposeNewData,
                         `analysed_${fileNameState}`
@@ -243,7 +239,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                     sender: true,
                 };
                 dispatch(
-                    chat.actions.setChats((prevChats: any = []) => [
+                    chat.actions.setChats((prevChats: IChatState["chats"]) => [
                         ...prevChats,
                         newUserMessage,
                     ])
@@ -262,10 +258,12 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         ({ data }) => {
                             if (data) {
                                 dispatch(
-                                    chat.actions.setChats((prevChats: any) => [
-                                        ...prevChats,
-                                        handlePredictApiResponse(data),
-                                    ])
+                                    chat.actions.setChats(
+                                        (prevChats: IChatState["chats"]) => [
+                                            ...prevChats,
+                                            handlePredictApiResponse(data),
+                                        ]
+                                    )
                                 );
                             }
                         }
@@ -284,10 +282,12 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         ({ data }) => {
                             if (data) {
                                 dispatch(
-                                    chat.actions.setChats((prevChats: any) => [
-                                        ...prevChats,
-                                        handlePredictApiResponse(data),
-                                    ])
+                                    chat.actions.setChats(
+                                        (prevChats: IChatState["chats"]) => [
+                                            ...prevChats,
+                                            handlePredictApiResponse(data),
+                                        ]
+                                    )
                                 );
                             }
                         }
@@ -304,10 +304,12 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                     const promise = predictSentiment(body).then(({ data }) => {
                         if (data) {
                             dispatch(
-                                chat.actions.setChats((prevChats: any) => [
-                                    ...prevChats,
-                                    handlePredictApiResponse(data),
-                                ])
+                                chat.actions.setChats(
+                                    (prevChats: IChatState["chats"]) => [
+                                        ...prevChats,
+                                        handlePredictApiResponse(data),
+                                    ]
+                                )
                             );
                         }
                     });
@@ -346,7 +348,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                 setAgeColumnState(["N/A"]);
                 setGenderColumnState(["N/A"]);
                 if (jsonData.length > 0) {
-                    for (let i in jsonData[1]) {
+                    for (const i in jsonData[1]) {
                         setJsonDataTitleMapState((prevValue) => {
                             return { ...prevValue, [jsonData[0][i]]: i };
                         });

@@ -1,8 +1,8 @@
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import { saveAs } from 'file-saver';
+import * as XLSX from 'xlsx';
 
 export class FileUtil {
-    static downloadExcel = (data: any[][], fileName: string) => {
+    static downloadExcel = (data: Array<Array<string| number>>, fileName: string) => {
         // Create a new worksheet
         const worksheet = XLSX.utils.aoa_to_sheet(data);
 

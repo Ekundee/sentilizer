@@ -1,16 +1,14 @@
-import ChatBubble from "@/component/card/chatBubble.component";
-import styles from "./chatPage.module.scss";
-import ChatTextbox, {
-    handlePredictApiResponse,
-} from "@/component/textbox/chatTextbox";
-import ChatMainSectionNavbar from "@/component/navbar/chatMainSectionNavbar";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@/store";
-import SampleReviewContainer from "@/component/container/sampleReviewContainer";
-import { RightArrowIcon } from "@/component/svg/rightArrow";
-import { chat } from "@/store/chat";
-import { PredictSentimentRequestProps } from "@/model/request/chat/predictSentiment.request";
-import { usePredictSentimentMutation } from "@/api/chat.api";
+import { usePredictSentimentMutation } from '@/api/chat.api';
+import ChatBubble from '@/component/card/chatBubble.component';
+import SampleReviewContainer from '@/component/container/sampleReviewContainer';
+import { RightArrowIcon } from '@/component/svg/rightArrow';
+import ChatTextbox, { handlePredictApiResponse } from '@/component/textbox/chatTextbox';
+import { PredictSentimentRequestProps } from '@/model/request/chat/predictSentiment.request';
+import { RootState } from '@/store';
+import { chat, IChatState } from '@/store/chat';
+import { useDispatch, useSelector } from 'react-redux';
+
+import styles from './chatPage.module.scss';
 
 export default function ChatPage() {
     const chatState = useSelector((state: RootState) => state.chat);
@@ -31,7 +29,7 @@ export default function ChatPage() {
             sender: true,
         };
         dispatch(
-            chat.actions.setChats((prevChats: any = []) => [
+            chat.actions.setChats((prevChats: IChatState["chats"]) => [
                 ...prevChats,
                 newUserMessage,
             ])
@@ -47,7 +45,7 @@ export default function ChatPage() {
         predictSentiment(body).then(({ data }) => {
             if (data) {
                 dispatch(
-                    chat.actions.setChats((prevChats: any) => [
+                    chat.actions.setChats((prevChats: IChatState["chats"]) => [
                         ...prevChats,
                         handlePredictApiResponse(data),
                     ])
@@ -67,8 +65,9 @@ export default function ChatPage() {
                     }}
                 >
                     {chatState?.chats &&
-                        chatState?.chats?.map((chat) => (
+                        chatState?.chats?.map((chat, index) => (
                             <ChatBubble
+                                key={index}
                                 sender={chat?.sender}
                                 text={chat?.text}
                             />
@@ -84,7 +83,7 @@ export default function ChatPage() {
                         </span>
                         <br />
                         <span className={styles.chat_page_header_text}>
-                            Let's analyze movie reviews!!
+                            Let&apos;s analyze movie reviews!!
                         </span>
                         <br />
                         <span>Begin with any of these sample reviews</span>
@@ -92,6 +91,7 @@ export default function ChatPage() {
                         <div className={styles.sample_review_container_div}>
                             {sampleReviewsConfig.map((sampleReviews, index) => (
                                 <SampleReviewContainer
+                                key={index}
                                     onClick={() =>
                                         handleClickSampleReviews(sampleReviews)
                                     }

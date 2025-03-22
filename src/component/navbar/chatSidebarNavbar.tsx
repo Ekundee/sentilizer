@@ -1,9 +1,6 @@
-import Vercel from "@@/file.svg";
-import BaseTypography from "../typography/base.typography";
-import MenuItem from "../container/menuItem";
-import styles from "./chatSidebarNavbar.module.scss";
-import IconContainer from "../container/iconContainer";
-import { LogoIcon } from "../svg/logo";
+import { LogoIcon } from '../svg/logo';
+import BaseTypography from '../typography/base.typography';
+import styles from './chatSidebarNavbar.module.scss';
 
 export default function ChatSideBarNavbar() {
     return (
