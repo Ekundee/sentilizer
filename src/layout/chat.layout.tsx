@@ -11,6 +11,7 @@ import { RingLoader, ScaleLoader } from "react-spinners";
 import { util } from "@/store/util";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import ComingSoonContainer from "@/component/container/comingSoonContainer";
 
 export type ChatLayoutProps = {
     children: React.ReactNode;
@@ -28,14 +29,15 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
         },
         {
             title: "Movies",
-            component: <>hi</>,
+            component: <ComingSoonContainer/>,
             icon: <MovieIcon width={30} height={30} />,
         },
         {
             title: "Recommendations",
-            component: <ChatPage />,
+            component: <ComingSoonContainer/>,
             icon: <SuggestionIcon width={30} height={30} />,
         },
+        
     ];
 
     return (
@@ -77,6 +79,9 @@ export default function ChatLayout(chatLayoutProps: ChatLayoutProps) {
             <div className={styles.chat_layout_main}>
                 {" "}
                 {menuItemConfig[activeMenu]?.component}{" "}
+                {
+                    activeMenu == -1 && <ComingSoonContainer/>
+                }
             </div>
 
             <div className={styles.chat_layout_loader_page} style={{

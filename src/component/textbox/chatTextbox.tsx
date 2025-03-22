@@ -101,7 +101,7 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                         );
                     }
                 }
-                let result: any[] = [];
+                let newData: Array<Array<any>> = [[], [], [], []];
                 const promises: Promise<void>[] = [];
 
                 for (let i = 0; i < reviewData.length; i++) {
@@ -112,13 +112,19 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                     try {
                         if (review && !age && !gender) {
                             const body: PredictSentimentRequestProps = {
-                                reviews: [{ text: values?.reviewInput }],
+                                reviews: [{ text: review }],
                             };
                             const promise = predictSentiment(body).then(
                                 ({ data }) => {
-                                    result = data
-                                        ? [...result, data.results[0].sentiment]
-                                        : result;
+                                    newData = data
+                                        ? [
+                                              [...newData[0], review],
+                                              [
+                                                  ...newData[1],
+                                                  data.results[0].sentiment,
+                                              ],
+                                          ]
+                                        : newData;
                                 }
                             );
                             promises.push(promise);
@@ -126,18 +132,26 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                             const body: PredictSentimentWithAgeRequestProps = {
                                 reviews: [
                                     {
-                                        text: values?.reviewInput,
-                                        age: parseInt(values?.ageInput),
+                                        text: review,
+                                        age: parseInt(age),
                                     },
                                 ],
                             };
                             const promise = predictSentimentWithAge(body).then(
                                 ({ data }) => {
-                                    result = data
-                                        ? [...result, data.results[0].sentiment]
-                                        : result;
+                                    newData = data
+                                        ? [
+                                              [...newData[0], review],
+                                              [...newData[1], age],
+                                              [
+                                                  ...newData[2],
+                                                  data.results[0].sentiment,
+                                              ],
+                                          ]
+                                        : newData;
                                 }
                             );
+
                             promises.push(promise);
                         } else if (review && age && gender) {
                             const body: PredictSentimentWithAgeAndGenderRequestProps =
@@ -153,9 +167,17 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                             const promise = predictSentimentWithAgeNGender(
                                 body
                             ).then(({ data }) => {
-                                result = data
-                                    ? [...result, data.results[0].sentiment]
-                                    : result;
+                                newData = data
+                                    ? [
+                                          [...newData[0], review],
+                                          [...newData[1], age],
+                                          [...newData[2], gender],
+                                          [
+                                              ...newData[3],
+                                              data.results[0].sentiment,
+                                          ],
+                                      ]
+                                    : newData;
                             });
 
                             promises.push(promise);
@@ -180,22 +202,36 @@ export default function ChatTextbox(chatTextboxProps: ChatTextboxProps) {
                     );
 
                     // Transpose function
-                    const transpose = (matrix: [[]]) =>
+                    const transpose = (matrix: Array<Array<any>>) =>
                         matrix[0].map((_, colIndex) =>
                             matrix.map((row) => row[colIndex])
                         );
 
                     // Transpose the data
-                    let transposeJsonData: any = transpose(jsonDataState);
-                    result = ["Prediction", ...result];
-                    transposeJsonData.push(result);
-                    transposeJsonData = transpose(transposeJsonData);
-                    console.log("transposeJsonData", transposeJsonData);
+                    if (newData.length == 2) {
+                        newData = [
+                            ["Review", ...newData[0]],
+                            ["Prediction", ...newData[1]],
+                        ];
+                    } else if (newData.length == 3) {
+                        newData = [
+                            ["Review", ...newData[0]],
+                            ["Age", ...newData[1]],
+                            ["Prediction", ...newData[2]],
+                        ];
+                    } else if (newData.length == 4) {
+                        newData = [
+                            ["Review", ...newData[0]],
+                            ["Age", ...newData[1]],
+                            ["Gender", ...newData[2]],
+                            ["Prediction", ...newData[3]],
+                        ];
+                    }
+                    let transposeNewData = transpose(newData);
                     FileUtil.downloadExcel(
-                        transposeJsonData,
+                        transposeNewData,
                         `analysed_${fileNameState}`
                     );
-
                     // setFileNameState("")
                 });
             } else {
