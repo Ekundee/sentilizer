@@ -15,6 +15,8 @@
     "file-saver": "^2.0.5",
     "formik": "^2.4.6",
     "next": "15.1.7",
+    "nextjs-google-analytics": "^2.3.7",
+    "pm2": "^6.0.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-redux": "^9.2.0",
