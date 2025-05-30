@@ -13,10 +13,13 @@ import styles from './chatPage.module.scss';
 export default function ChatPage() {
     const chatState = useSelector((state: RootState) => state.chat);
     const sampleReviewsConfig = [
-        "Avengers is a great movie",
-        "Oh my gosh, you should try SWAT!!",
-        "Rebel ridge looked like it had no plot",
-        "Love is blind is an interesting movie",
+        // "Avengers is a great movie",
+        // "Oh my gosh, you should try SWAT!!",
+        // "Rebel ridge looked like it had no plot",
+        // "Love is blind is an interesting movie",
+        "Honestly, this movie blew my mind. It’s one of those rare films that makes you think but still keeps the action intense. The dream layers were so cool to watch, and the ending had me debating for days.",
+        "This one’s like stepping into a quirky little world where everything is colorful and weirdly charming. The characters are super fun, and the whole thing just feels like a perfect little storybook come to life.",
+        "I really wanted to like this because I love the show, but it just didn’t work. The acting felt stiff, and some parts of the story were really hard to follow. It just missed the magic the original had.",
     ];
 
     const dispatch = useDispatch();
