@@ -19,3 +19,9 @@
     cursor: pointer;
     transition: all 0.2s ease-in-out;
 }
+
+.chat_main_section_navbar_description{
+    display: flex;
+    flex-direction: column ;
+    gap: 3px;
+}
